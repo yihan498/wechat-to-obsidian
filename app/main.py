@@ -88,7 +88,7 @@ def get_url_from_clipboard() -> str:
     return ""
 
 
-def choose_account_dialog(accounts: list) -> dict | None:
+def choose_account_dialog(accounts: list) -> "dict | None":
     """
     用 PowerShell Out-GridView 弹出目录选择框。
     accounts: [{"name": ..., "save_dir": ...}, ...]
@@ -99,6 +99,8 @@ def choose_account_dialog(accounts: list) -> dict | None:
     items_ps = "\n".join(f"    '{line}'" for line in items)
 
     ps_script = f"""
+$OutputEncoding = [System.Text.Encoding]::UTF8
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $items = @(
 {items_ps}
 )
@@ -107,7 +109,7 @@ Write-Output $selected
 """
     try:
         result = subprocess.run(
-            ["powershell", "-WindowStyle", "Hidden", "-Command", ps_script],
+            ["powershell", "-Command", ps_script],
             capture_output=True, text=True, encoding="utf-8", timeout=60,
         )
         chosen = result.stdout.strip()
